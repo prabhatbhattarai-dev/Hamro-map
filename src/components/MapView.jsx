@@ -17,10 +17,12 @@ const tileLayers = {
   dark: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+    maxNativeZoom: 16,
   },
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+    maxNativeZoom: 19,
   },
 };
 
@@ -56,7 +58,12 @@ export default function MapView({ photos, onSelectPhoto, flyToTarget, layer, tog
   return (
     <MapContainer center={DEFAULT_CENTER} zoom={14} className="map-container" zoomControl={false} scrollWheelZoom>
       <MapController flyToTarget={flyToTarget} />
-      <TileLayer url={tiles.url} attribution={tiles.attribution} />
+      <TileLayer
+        url={tiles.url}
+        attribution={tiles.attribution}
+        maxNativeZoom={tiles.maxNativeZoom}
+        maxZoom={19}
+      />
       {markers}
       <MapControls layer={layer} toggleLayer={toggleLayer} />
     </MapContainer>

@@ -1,23 +1,29 @@
 import { useState } from 'react';
-import MapView from './components/MapView';
-import PhotoPanel from './components/PhotoPanel';
-import { photos } from './data/photos';
+import MapView from './components/MapView.jsx';
+import PhotoPanel from './components/PhotoPanel.jsx';
+import { photos } from './data/photos.js';
 import './App.css';
 
 export default function App() {
   const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   return (
-    <div className="app-container">
-      <div className="vignette"></div>
+    <main className="app-container">
+      <MapView photos={photos} onSelectPhoto={setSelectedPhoto} />
+      <div className="vignette" aria-hidden="true" />
       <header className="app-header">
+        <span className="header-mark" aria-hidden="true">K</span>
         <div className="header-content">
           <h1>The Kathmandu <em>Lens</em></h1>
-          <p>Click a gold pin to explore the streets through my eyes.</p>
+          <p>Street stories, framed in the city.</p>
         </div>
+        <span className="photo-count"><span /> 03 FRAMES</span>
       </header>
-      <MapView photos={photos} onSelectPhoto={setSelectedPhoto} />
       <PhotoPanel photo={selectedPhoto} onClose={() => setSelectedPhoto(null)} />
-    </div>
+      <div className="map-caption" aria-hidden="true">
+        <span className="caption-line" />
+        <span>27°42′ N&nbsp; 85°19′ E</span>
+      </div>
+    </main>
   );
 }

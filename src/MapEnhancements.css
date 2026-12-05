@@ -1,0 +1,19 @@
+/* Subtle film-grain overlay. Keep it transparent to pointer input. */
+.grain {
+  position: fixed;
+  z-index: 450;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+.map-controls button.active {
+  color: var(--gold);
+  background: rgba(232, 193, 88, 0.14);
+}
+
+@media (max-width: 600px) {
+  .map-controls-wrap { right: 12px; bottom: 14px; }
+  .map-controls { width: 48px; }
+}

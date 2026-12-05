@@ -2,6 +2,9 @@ import { useEffect, useMemo } from 'react';
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import MapControls from './MapControls.jsx';
+
+const DEFAULT_CENTER = [27.7000, 85.3300];
 
 const pinIcon = new L.DivIcon({
   className: 'custom-marker',
@@ -11,40 +14,29 @@ const pinIcon = new L.DivIcon({
 });
 
 const tileLayers = {
-  Dark: {
+  dark: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
   },
-  Satellite: {
+  satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
   },
 };
 
-function MapController({ mapCenter, zoomLevel, flyToTarget }) {
+function MapController({ flyToTarget }) {
   const map = useMap();
 
   useEffect(() => {
     if (flyToTarget) {
-      map.flyTo([flyToTarget.lat, flyToTarget.lng], 16, { duration: 1.8 });
-      return;
+      map.flyTo([flyToTarget.lat, flyToTarget.lng], 16, { duration: 2 });
     }
-
-    map.flyTo(mapCenter, zoomLevel, { duration: 1.5 });
-  }, [map, mapCenter, zoomLevel, flyToTarget]);
+  }, [flyToTarget, map]);
 
   return null;
 }
 
-export default function MapView({
-  photos,
-  onSelectPhoto,
-  mapCenter,
-  zoomLevel,
-  mapLayer,
-  flyToTarget,
-  children,
-}) {
+export default function MapView({ photos, onSelectPhoto, flyToTarget, layer, toggleLayer }) {
   const markers = useMemo(
     () => photos.map((photo) => (
       <Marker
@@ -59,20 +51,14 @@ export default function MapView({
     [photos, onSelectPhoto],
   );
 
-  const tiles = tileLayers[mapLayer] ?? tileLayers.Dark;
+  const tiles = tileLayers[layer] ?? tileLayers.dark;
 
   return (
-    <MapContainer
-      center={mapCenter}
-      zoom={zoomLevel}
-      className="map-container"
-      zoomControl={false}
-      scrollWheelZoom
-    >
-      <MapController mapCenter={mapCenter} zoomLevel={zoomLevel} flyToTarget={flyToTarget} />
+    <MapContainer center={DEFAULT_CENTER} zoom={14} className="map-container" zoomControl={false} scrollWheelZoom>
+      <MapController flyToTarget={flyToTarget} />
       <TileLayer url={tiles.url} attribution={tiles.attribution} />
       {markers}
-      {children}
+      <MapControls layer={layer} toggleLayer={toggleLayer} />
     </MapContainer>
   );
 }

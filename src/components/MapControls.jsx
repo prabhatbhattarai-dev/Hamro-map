@@ -1,49 +1,66 @@
 import { useState } from 'react';
-import { FiCompass, FiCrosshair, FiMap, FiMinus, FiPlus } from 'react-icons/fi';
-import { useMap } from 'react-leaflet';
+import { FiCompass, FiCrosshair, FiMaximize, FiMinus, FiPlus } from 'react-icons/fi';
+import { Circle, CircleMarker, useMap } from 'react-leaflet';
 
-export default function MapControls({ layer, toggleLayer }) {
+const DEFAULT_CENTER = [27.7, 85.33];
+
+export default function MapControls() {
   const map = useMap();
-  const [locationMessage, setLocationMessage] = useState('');
+  const [location, setLocation] = useState(null);
+  const [status, setStatus] = useState('');
 
-  const handleLocate = () => {
+  const locateMe = () => {
     if (!navigator.geolocation) {
-      setLocationMessage('Location is not supported by this browser.');
+      setStatus('Geolocation is not supported by this browser.');
       return;
     }
 
-    setLocationMessage('Finding your location…');
+    setStatus('Finding your location…');
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        setLocationMessage('');
-        map.flyTo([coords.latitude, coords.longitude], 15, { duration: 2 });
+        const point = [coords.latitude, coords.longitude];
+        setLocation({ point, accuracy: coords.accuracy });
+        setStatus(`Location accuracy: about ${Math.round(coords.accuracy)} m`);
+        map.flyTo(point, 16, { duration: 1.8 });
       },
-      () => setLocationMessage('Could not access your location. Check your browser permissions.'),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+      (error) => {
+        const message = error.code === error.PERMISSION_DENIED
+          ? 'Location permission was denied.'
+          : 'Unable to determine your location. Try again.';
+        setStatus(message);
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
     );
   };
 
+  const toggleFullscreen = async () => {
+    const container = map.getContainer();
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await container.requestFullscreen();
+      window.setTimeout(() => map.invalidateSize(), 100);
+    } catch {
+      setStatus('Fullscreen is not available in this browser.');
+    }
+  };
+
   return (
-    <div className="map-controls-wrap">
-      <div className="map-controls" role="group" aria-label="Map controls">
-        <button type="button" onClick={() => map.zoomIn()} title="Zoom in" aria-label="Zoom in"><FiPlus /></button>
-        <button type="button" onClick={() => map.zoomOut()} title="Zoom out" aria-label="Zoom out"><FiMinus /></button>
-        <span className="map-controls-divider" aria-hidden="true" />
-        <button type="button" onClick={() => map.flyTo([27.7000, 85.3300], 14, { duration: 1.5 })} title="Reset view" aria-label="Reset view"><FiCompass /></button>
-        <button type="button" onClick={handleLocate} title="Locate me" aria-label="Locate me"><FiCrosshair /></button>
-        <span className="map-controls-divider" aria-hidden="true" />
-        <button
-          type="button"
-          onClick={toggleLayer}
-          className={layer === 'satellite' ? 'active' : ''}
-          title={`Switch to ${layer === 'dark' ? 'satellite' : 'dark'} map`}
-          aria-label={`Switch to ${layer === 'dark' ? 'satellite' : 'dark'} map`}
-          aria-pressed={layer === 'satellite'}
-        >
-          <FiMap />
-        </button>
+    <>
+      {location && <>
+        <Circle center={location.point} radius={location.accuracy} pathOptions={{ color: '#D8AD46', fillColor: '#D8AD46', fillOpacity: 0.12, weight: 1 }} />
+        <CircleMarker center={location.point} radius={6} pathOptions={{ color: '#fff', weight: 2, fillColor: '#D8AD46', fillOpacity: 1 }} />
+      </>}
+      <div className="map-controls-wrap">
+        <div className="map-controls" role="group" aria-label="Map controls">
+          <button type="button" onClick={() => map.zoomIn()} title="Zoom in" aria-label="Zoom in"><FiPlus /></button>
+          <button type="button" onClick={() => map.zoomOut()} title="Zoom out" aria-label="Zoom out"><FiMinus /></button>
+          <span className="map-controls-divider" aria-hidden="true" />
+          <button type="button" onClick={() => map.flyTo(DEFAULT_CENTER, 14, { duration: 1.5 })} title="Reset map view" aria-label="Reset map view"><FiCompass /></button>
+          <button type="button" onClick={locateMe} title="Locate me" aria-label="Locate me"><FiCrosshair /></button>
+          <button type="button" onClick={toggleFullscreen} title="Toggle fullscreen" aria-label="Toggle fullscreen"><FiMaximize /></button>
+        </div>
+        {status && <div className="map-control-status" role="status">{status}<button type="button" onClick={() => setStatus('')} aria-label="Dismiss message">×</button></div>}
       </div>
-      {locationMessage && <span className="location-message" role="status">{locationMessage}</span>}
-    </div>
+    </>
   );
 }

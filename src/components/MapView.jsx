@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -9,7 +9,6 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
-// A premium pulsing gold marker
 const customIcon = new L.DivIcon({
   className: 'custom-marker',
   html: `
@@ -26,20 +25,16 @@ export default function MapView({ photos, onSelectPhoto }) {
   return (
     <MapContainer center={[27.7000, 85.3300]} zoom={13} className="map-container" zoomControl={false}>
       <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_51fy_1_ce3d33357d750d31988e767e"
+        attribution='&copy; <a href="https://carto.com/attributions">CARTO</a>'
       />
-      
       {photos.map((photo) => (
         <Marker 
           key={photo.id} 
           position={[photo.lat, photo.lng]} 
           icon={customIcon}
-          eventHandlers={{
-            click: () => onSelectPhoto(photo),
-          }}
-        >
-        </Marker>
+          eventHandlers={{ click: () => onSelectPhoto(photo) }}
+        />
       ))}
     </MapContainer>
   );

@@ -7,13 +7,18 @@ import LocationPanel from './components/LocationPanel.jsx';
 import { photos } from './data/photos.js';
 import './App.css';
 import './MapEnhancements.css';
+import './Sidebar.css';
 
 const DEFAULT_LAYER = 'dark';
+const CATEGORIES = ['All', 'Temples', 'Durbar Squares', 'Stupas', 'Nature'];
+
 function getInitialLayer() {
   try {
     const stored = localStorage.getItem('kathmandu-lens:map-style');
     return stored || DEFAULT_LAYER;
-  } catch { return DEFAULT_LAYER; }
+  } catch {
+    return DEFAULT_LAYER;
+  }
 }
 
 export default function App() {
@@ -21,12 +26,19 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [flyToTarget, setFlyToTarget] = useState(null);
   const [layer, setLayer] = useState(getInitialLayer);
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  const filteredPhotos = activeCategory === 'All'
+    ? photos
+    : photos.filter((photo) => photo.category === activeCategory);
 
   const handlePhotoSelect = (photo) => {
     setSelectedPhoto(photo);
     setSelectedLocation(null);
+    setActiveCategory(photo.category);
     setFlyToTarget({ lat: photo.lat, lng: photo.lng, id: photo.id });
   };
+
   const handleSearchSelect = (result) => {
     if (result.type === 'photo') handlePhotoSelect(result.photo);
     else if (result.type === 'place') {
@@ -35,10 +47,12 @@ export default function App() {
       setFlyToTarget({ lat: result.place.lat, lng: result.place.lng, id: result.place.place_id });
     }
   };
+
   const changeLayer = (nextLayer) => {
     setLayer(nextLayer);
-    try { localStorage.setItem('kathmandu-lens:map-style', nextLayer); } catch { /* Map style remains usable without storage. */ }
+    try { localStorage.setItem('kathmandu-lens:map-style', nextLayer); } catch { /* Storage is optional. */ }
   };
+
   const inspectLocation = (location) => {
     setSelectedPhoto(null);
     setSelectedLocation(location);
@@ -46,8 +60,50 @@ export default function App() {
 
   return (
     <main className="app-container">
+      <aside className="sidebar" aria-label="Kathmandu heritage locations">
+        <div className="sidebar-header">
+          <h1>The Kathmandu Lens</h1>
+          <p>A guide to the heritage of the valley.</p>
+        </div>
+
+        <nav className="category-filters" aria-label="Filter locations by category">
+          {CATEGORIES.map((category) => (
+            <button
+              key={category}
+              type="button"
+              className={`filter-btn${activeCategory === category ? ' active' : ''}`}
+              aria-pressed={activeCategory === category}
+              onClick={() => {
+                setActiveCategory(category);
+                setSelectedPhoto(null);
+              }}
+            >
+              {category}
+            </button>
+          ))}
+        </nav>
+
+        <div className="location-list" aria-label={`${filteredPhotos.length} locations`}>
+          {filteredPhotos.map((photo) => (
+            <button
+              key={photo.id}
+              type="button"
+              className={`location-item${selectedPhoto?.id === photo.id ? ' is-selected' : ''}`}
+              onClick={() => handlePhotoSelect(photo)}
+              aria-current={selectedPhoto?.id === photo.id ? 'true' : undefined}
+            >
+              <img src={photo.image} alt="" loading="lazy" />
+              <span className="location-item-copy">
+                <strong>{photo.title}</strong>
+                <span>{photo.category}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </aside>
+
       <MapView
-        photos={photos}
+        photos={filteredPhotos}
         onSelectPhoto={handlePhotoSelect}
         flyToTarget={flyToTarget}
         layer={layer}

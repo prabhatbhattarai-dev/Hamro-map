@@ -58,6 +58,24 @@
 .photo-panel, .location-panel { border-radius: 2px; background: #1e1e1e; backdrop-filter: none; }
 .close-btn { border-radius: 2px; }
 
+/* Browser geolocation control */
+.locate-control-wrap { position: absolute; z-index: 650; right: 78px; bottom: 22px; }
+.locate-btn {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 2px;
+  color: #f2eee6;
+  background: #1e1e1e;
+  cursor: pointer;
+}
+.locate-btn:hover, .locate-btn:focus-visible { border-color: #d4af37; color: #d4af37; outline: 2px solid #d4af37; outline-offset: 2px; }
+.locate-status { position: absolute; right: 54px; bottom: 0; width: max-content; max-width: min(280px, calc(100vw - 120px)); padding: 9px 11px; border: 1px solid #343434; color: #f2eee6; background: #1e1e1e; font-size: 11px; line-height: 1.4; }
+.user-location-marker { border: 0; background: transparent; }
+.user-location-dot { display: block; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #4285f4; box-shadow: 0 0 0 2px rgba(66,133,244,.35); }
+
 @media (max-width: 900px) {
   .map-container { left: 300px; width: calc(100% - 300px); }
   .sidebar { width: 300px; }
@@ -80,6 +98,8 @@
   .search-container { left: 10px; }
   .app-header { left: 50%; }
   .map-caption { left: 12px; }
+  .locate-control-wrap { right: 62px; bottom: 12px; }
+  .locate-btn { width: 42px; height: 42px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

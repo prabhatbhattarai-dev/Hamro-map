@@ -60,10 +60,10 @@ export default function App() {
 
   return (
     <main className="app-container">
-      <aside className="sidebar" aria-label="Kathmandu heritage locations">
+      <aside className="sidebar" aria-label="Nepal locations">
         <div className="sidebar-header">
-          <h1>The Kathmandu Lens</h1>
-          <p>A guide to the heritage of the valley.</p>
+          <h1>The Nepal Lens</h1>
+          <p>Explore the heritage and nature of Nepal.</p>
         </div>
 
         <nav className="category-filters" aria-label="Filter locations by category">
@@ -114,8 +114,8 @@ export default function App() {
       <div className="grain" aria-hidden="true" />
       <header className="app-header">
         <span className="header-mark" aria-hidden="true">K</span>
-        <div className="header-content"><h1>The Kathmandu <em>Lens</em></h1><p>Street stories, framed in the city.</p></div>
-        <span className="photo-count"><span /> {photos.length.toString().padStart(2, '0')} FRAMES</span>
+        <div className="header-content"><h1>The Nepal <em>Lens</em></h1><p>Stories, framed across Nepal.</p></div>
+        <span className="photo-count"><span /> {photos.length.toString().padStart(2, '0')} LOCATIONS</span>
       </header>
       <SearchBar photos={photos} onSelectResult={handleSearchSelect} />
       <MapLayers layer={layer} onChange={changeLayer} />

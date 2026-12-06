@@ -4,21 +4,16 @@ import MapLayers from './components/MapLayers.jsx';
 import SearchBar from './components/SearchBar.jsx';
 import PhotoPanel from './components/PhotoPanel.jsx';
 import LocationPanel from './components/LocationPanel.jsx';
-import { photos } from './data/photos.js';
+import { photos, provinces, categories } from './data/photos.js';
 import './App.css';
 import './MapEnhancements.css';
 import './Sidebar.css';
 
 const DEFAULT_LAYER = 'dark';
-const CATEGORIES = ['All', 'Temples', 'Durbar Squares', 'Stupas', 'Nature'];
 
 function getInitialLayer() {
-  try {
-    const stored = localStorage.getItem('kathmandu-lens:map-style');
-    return stored || DEFAULT_LAYER;
-  } catch {
-    return DEFAULT_LAYER;
-  }
+  try { return localStorage.getItem('kathmandu-lens:map-style') || DEFAULT_LAYER; }
+  catch { return DEFAULT_LAYER; }
 }
 
 export default function App() {
@@ -27,15 +22,18 @@ export default function App() {
   const [flyToTarget, setFlyToTarget] = useState(null);
   const [layer, setLayer] = useState(getInitialLayer);
   const [activeCategory, setActiveCategory] = useState('All');
+  const [activeProvince, setActiveProvince] = useState('All');
 
-  const filteredPhotos = activeCategory === 'All'
-    ? photos
-    : photos.filter((photo) => photo.category === activeCategory);
+  const filteredPhotos = photos.filter((photo) => (
+    (activeCategory === 'All' || photo.category === activeCategory)
+    && (activeProvince === 'All' || photo.province === activeProvince)
+  ));
 
   const handlePhotoSelect = (photo) => {
     setSelectedPhoto(photo);
     setSelectedLocation(null);
     setActiveCategory(photo.category);
+    setActiveProvince(photo.province);
     setFlyToTarget({ lat: photo.lat, lng: photo.lng, id: photo.id });
   };
 
@@ -58,63 +56,60 @@ export default function App() {
     setSelectedLocation(location);
   };
 
+  const clearFilters = () => {
+    setActiveCategory('All');
+    setActiveProvince('All');
+    setSelectedPhoto(null);
+  };
+
   return (
     <main className="app-container">
-      <aside className="sidebar" aria-label="Nepal locations">
+      <aside className="sidebar" aria-label="Nepal heritage locations">
         <div className="sidebar-header">
-          <h1>The Nepal Lens</h1>
-          <p>Explore the heritage and nature of Nepal.</p>
+          <p className="sidebar-eyebrow">A LIVING DIGITAL ARCHIVE</p>
+          <h1>The Kathmandu Lens</h1>
+          <p>Heritage, pilgrimage and place across all seven provinces of Nepal.</p>
         </div>
 
-        <nav className="category-filters" aria-label="Filter locations by category">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category}
-              type="button"
-              className={`filter-btn${activeCategory === category ? ' active' : ''}`}
-              aria-pressed={activeCategory === category}
-              onClick={() => {
-                setActiveCategory(category);
-                setSelectedPhoto(null);
-              }}
-            >
-              {category}
-            </button>
-          ))}
-        </nav>
+        <div className="filter-section">
+          <p className="filter-label">PROVINCE</p>
+          <nav className="category-filters province-filters" aria-label="Filter by province">
+            <button type="button" className={`filter-btn${activeProvince === 'All' ? ' active' : ''}`} aria-pressed={activeProvince === 'All'} onClick={() => setActiveProvince('All')}>All Nepal</button>
+            {provinces.map((province) => (
+              <button key={province} type="button" className={`filter-btn${activeProvince === province ? ' active' : ''}`} aria-pressed={activeProvince === province} onClick={() => setActiveProvince(province)}>{province}</button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="filter-section type-section">
+          <p className="filter-label">EXPLORE BY TYPE</p>
+          <nav className="category-filters" aria-label="Filter locations by type">
+            <button type="button" className={`filter-btn${activeCategory === 'All' ? ' active' : ''}`} aria-pressed={activeCategory === 'All'} onClick={() => setActiveCategory('All')}>All sites</button>
+            {categories.map((category) => (
+              <button key={category} type="button" className={`filter-btn${activeCategory === category ? ' active' : ''}`} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category}</button>
+            ))}
+          </nav>
+        </div>
 
         <div className="location-list" aria-label={`${filteredPhotos.length} locations`}>
+          <div className="list-heading"><span>{activeProvince === 'All' ? 'Across Nepal' : activeProvince}</span><span>{filteredPhotos.length} SITES</span></div>
           {filteredPhotos.map((photo) => (
-            <button
-              key={photo.id}
-              type="button"
-              className={`location-item${selectedPhoto?.id === photo.id ? ' is-selected' : ''}`}
-              onClick={() => handlePhotoSelect(photo)}
-              aria-current={selectedPhoto?.id === photo.id ? 'true' : undefined}
-            >
+            <button key={photo.id} type="button" className={`location-item${selectedPhoto?.id === photo.id ? ' is-selected' : ''}`} onClick={() => handlePhotoSelect(photo)} aria-current={selectedPhoto?.id === photo.id ? 'true' : undefined}>
               <img src={photo.image} alt="" loading="lazy" />
-              <span className="location-item-copy">
-                <strong>{photo.title}</strong>
-                <span>{photo.category}</span>
-              </span>
+              <span className="location-item-copy"><strong>{photo.title}</strong><span>{photo.district} · {photo.province}</span></span>
             </button>
           ))}
+          {filteredPhotos.length === 0 && <p className="empty-locations">No sites match these filters.</p>}
         </div>
+        <p className="archive-note">Dates and attributions are marked uncertain where sources differ. Map pins may be approximate.</p>
       </aside>
 
-      <MapView
-        photos={filteredPhotos}
-        onSelectPhoto={handlePhotoSelect}
-        flyToTarget={flyToTarget}
-        layer={layer}
-        selectedPhotoId={selectedPhoto?.id}
-        onLocationSelect={inspectLocation}
-      />
+      <MapView photos={filteredPhotos} onSelectPhoto={handlePhotoSelect} flyToTarget={flyToTarget} layer={layer} selectedPhotoId={selectedPhoto?.id} onLocationSelect={inspectLocation} />
       <div className="vignette" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
       <header className="app-header">
         <span className="header-mark" aria-hidden="true">K</span>
-        <div className="header-content"><h1>The Nepal <em>Lens</em></h1><p>Stories, framed across Nepal.</p></div>
+        <div className="header-content"><h1>The Kathmandu <em>Lens</em></h1><p>A living digital archive of Nepal's heritage</p></div>
         <span className="photo-count"><span /> {photos.length.toString().padStart(2, '0')} LOCATIONS</span>
       </header>
       <SearchBar photos={photos} onSelectResult={handleSearchSelect} />
@@ -122,7 +117,7 @@ export default function App() {
       {selectedPhoto
         ? <PhotoPanel photo={selectedPhoto} onClose={() => setSelectedPhoto(null)} />
         : selectedLocation && <LocationPanel key={`${selectedLocation.lat}-${selectedLocation.lng}`} location={selectedLocation} onClose={() => setSelectedLocation(null)} />}
-      <div className="map-caption" aria-live="polite"><span className="caption-line" /><span>Click the map to inspect coordinates</span></div>
+      <div className="map-caption" aria-live="polite"><span className="caption-line" /><span>Showing {filteredPhotos.length} heritage locations · <button type="button" onClick={clearFilters}>Reset filters</button></span></div>
     </main>
   );
 }

@@ -1,37 +1,29 @@
 export default function PhotoPanel({ photo, onClose }) {
   if (!photo) return null;
-
+  const name = photo.name ?? photo.title;
   const facts = [
-    { label: 'Established', value: photo.established },
-    { label: 'Built By', value: photo.builtBy },
-    { label: 'Deity', value: photo.deity },
-    { label: 'Type', value: photo.category },
+    ['Established', photo.established || 'Unknown'],
+    ['Built by / patron', photo.builtBy || 'Unknown'],
+    ['Deity / tradition', photo.deity || 'Not documented'],
+    ['Type', photo.category || 'Heritage site'],
   ];
 
   return (
-    <aside className="photo-panel">
+    <aside className="photo-panel heritage-panel" aria-label={`${name} details`}>
       <button className="close-btn" type="button" onClick={onClose} aria-label="Close details">×</button>
-      <div className="panel-image-wrapper">
-        <img className="panel-image" src={photo.image} alt={photo.name} />
-        <div className="panel-image-overlay" />
-        <span className="panel-image-label">{photo.province.toUpperCase()} · NEPAL</span>
-      </div>
-      <div className="panel-content">
-        <span className="panel-eyebrow">HERITAGE LOCATION / {photo.district.toUpperCase()}</span>
-        <h2>{photo.name}</h2>
-        <p className="panel-location">{photo.district}, {photo.province}, Nepal</p>
-        <section className="fact-section">
-          <h3>Historical Facts</h3>
-          <div className="fact-grid">
-            {facts.map((fact) => <div className="fact-card" key={fact.label}><span className="fact-label">{fact.label}</span><strong className="fact-value">{fact.value}</strong></div>)}
-          </div>
-        </section>
-        <section className="history-section">
-          <span className="history-kicker">THE STORY BEHIND THE PLACE</span>
-          <h3>History &amp; Reason</h3>
-          <p>{photo.history}</p>
-        </section>
-        <div className="panel-coordinates"><span>COORDINATES</span><span>{photo.lat.toFixed(4)}° N, {photo.lng.toFixed(4)}° E</span></div>
+      <div className="photo-image-wrapper"><img className="panel-image" src={photo.image} alt={name} /><div className="image-gradient" aria-hidden="true" /><span className="image-label">{photo.district} · {photo.province}</span></div>
+      <div className="photo-info">
+        <p className="photo-kicker">HERITAGE RECORD / {String(photo.id).padStart(2, '0')}</p>
+        <h2>{name}</h2>
+        <p className="heritage-location">{photo.district}, {photo.province}</p>
+        <div className="fact-grid" aria-label="Historical facts">
+          {facts.map(([label, value]) => <div className="fact-item" key={label}><span className="fact-label">{label}</span><strong className="fact-value">{value}</strong></div>)}
+        </div>
+        <section className="story"><h3>History &amp; context</h3><p>{photo.history || photo.story || 'Historical information has not yet been verified.'}</p></section>
+        {photo.coordinateStatus === 'unverified' || !Number.isFinite(photo.lat) || !Number.isFinite(photo.lng)
+          ? <p className="verification-note">Map coordinates are not verified; this directory record is not pinned.</p>
+          : <p className="heritage-coordinates">{photo.lat.toFixed(4)}° N, {photo.lng.toFixed(4)}° E · {photo.coordinateStatus || 'approximate pin'}</p>}
+        {photo.verification && <p className="verification-note">{photo.verification}</p>}
       </div>
     </aside>
   );

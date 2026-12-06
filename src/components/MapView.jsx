@@ -4,7 +4,11 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import MapControls from './MapControls.jsx';
 
-const DEFAULT_CENTER = [27.7, 85.33];
+const DEFAULT_CENTER = [28.3949, 84.124];
+const NEPAL_BOUNDS = L.latLngBounds(
+  [26.3477, 80.0585],
+  [30.4473, 88.2015],
+);
 
 const pinIcon = new L.DivIcon({
   className: 'custom-marker',
@@ -21,20 +25,20 @@ const selectedPinIcon = new L.DivIcon({
 
 // Public raster services with their respective attribution and native tile limits.
 export const MAP_STYLES = {
-  dark: { name: 'Dark map', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5lfy_1_ce3d33357d750d31988e767e', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>', maxNativeZoom: 18, preview: 'dark' },
-  light: { name: 'Light map', url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>', maxNativeZoom: 20, preview: 'light' },
-  street: { name: 'Street map', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxNativeZoom: 19, preview: 'street' },
-  satellite: { name: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community', maxNativeZoom: 19, preview: 'satellite' },
-  hybrid: { name: 'Hybrid satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community', maxNativeZoom: 19, preview: 'hybrid', labelsUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}' },
-  terrain: { name: 'Terrain', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, USGS, NOAA', maxNativeZoom: 13, preview: 'terrain' },
-  topo: { name: 'Topographic', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Sources: Esri, Garmin, USGS, NGA, and the GIS User Community', maxNativeZoom: 19, preview: 'topo' },
+  dark: { name: 'Dark map', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5lfy_1_ce3d33357d750d31988e767e', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>', maxNativeZoom: 19 },
+  light: { name: 'Light map', url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>', maxNativeZoom: 19 },
+  street: { name: 'Street map', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxNativeZoom: 19 },
+  satellite: { name: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics', maxNativeZoom: 19 },
+  hybrid: { name: 'Hybrid satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics', maxNativeZoom: 19 },
+  terrain: { name: 'Terrain', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, USGS, NOAA', maxNativeZoom: 13 },
+  topo: { name: 'Topographic', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Sources: Esri, Garmin, USGS, NOAA', maxNativeZoom: 19 },
 };
 
 function MapController({ flyToTarget }) {
   const map = useMap();
   useEffect(() => {
     if (flyToTarget && Number.isFinite(flyToTarget.lat) && Number.isFinite(flyToTarget.lng)) {
-      map.flyTo([flyToTarget.lat, flyToTarget.lng], flyToTarget.zoom ?? 16, { duration: 1.8 });
+      map.flyTo([flyToTarget.lat, flyToTarget.lng], flyToTarget.zoom ?? 14, { duration: 1.5 });
     }
   }, [flyToTarget, map]);
   return null;
@@ -60,7 +64,18 @@ export default function MapView({ photos, onSelectPhoto, flyToTarget, layer = 'd
   )), [photos, onSelectPhoto, selectedPhotoId]);
 
   return (
-    <MapContainer center={DEFAULT_CENTER} zoom={14} minZoom={2} maxZoom={19} className="map-container" zoomControl={false} scrollWheelZoom doubleClickZoom>
+    <MapContainer
+      center={DEFAULT_CENTER}
+      zoom={7}
+      minZoom={7}
+      maxZoom={19}
+      maxBounds={NEPAL_BOUNDS}
+      maxBoundsViscosity={1.0}
+      className="map-container"
+      zoomControl={false}
+      scrollWheelZoom
+      doubleClickZoom
+    >
       <MapController flyToTarget={flyToTarget} />
       <MapClickInspector onLocationSelect={onLocationSelect} />
       <TileLayer key={layer} url={selectedStyle.url} attribution={selectedStyle.attribution} maxNativeZoom={selectedStyle.maxNativeZoom} maxZoom={19} updateWhenZooming={false} />

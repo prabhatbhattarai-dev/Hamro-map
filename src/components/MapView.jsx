@@ -37,6 +37,44 @@ export const MAP_STYLES = {
   topo: { name: 'Topographic', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri', maxNativeZoom: 16 },
 };
 
+const MAP_CREDITS = {
+  dark: [
+    { label: 'OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
+    { label: 'CARTO', href: 'https://carto.com/attributions' },
+  ],
+  light: [
+    { label: 'OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
+    { label: 'CARTO', href: 'https://carto.com/attributions' },
+  ],
+  street: [{ label: 'OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' }],
+  satellite: [{ label: 'Esri', href: 'https://www.esri.com/' }],
+  hybrid: [{ label: 'Esri', href: 'https://www.esri.com/' }],
+  terrain: [
+    { label: 'Esri', href: 'https://www.esri.com/' },
+    { label: 'USGS', href: 'https://www.usgs.gov/' },
+    { label: 'NOAA', href: 'https://www.noaa.gov/' },
+  ],
+  topo: [{ label: 'Esri', href: 'https://www.esri.com/' }],
+};
+
+function MapAttribution({ layer }) {
+  const credits = MAP_CREDITS[layer] ?? MAP_CREDITS.dark;
+  return (
+    <div className="custom-map-credit" aria-label="Map attribution and project credit">
+      <span className="map-credit-title"><span aria-hidden="true">🇳🇵</span> Made in Nepal</span>
+      <span className="map-credit-sources">
+        Map data&nbsp;·&nbsp;
+        {credits.map((credit, index) => (
+          <span key={credit.label}>
+            {index > 0 && ' · '}
+            <a href={credit.href} target="_blank" rel="noreferrer">{credit.label}</a>
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 function MapController({ flyToTarget }) {
   const map = useMap();
   useEffect(() => {
@@ -134,14 +172,17 @@ export default function MapView({ photos = [], onSelectPhoto, flyToTarget, layer
   )), [photos, onSelectPhoto, selectedPhotoId]);
 
   return (
-    <MapContainer center={DEFAULT_CENTER} zoom={7} minZoom={7} maxZoom={19} maxBounds={NEPAL_BOUNDS} maxBoundsViscosity={1} className="map-container" zoomControl={false} scrollWheelZoom doubleClickZoom>
-      <MapController flyToTarget={flyToTarget} />
-      <MapClickInspector onLocationSelect={onLocationSelect} />
-      <TileLayer key={layer} url={selectedStyle.url} attribution={selectedStyle.attribution} maxNativeZoom={selectedStyle.maxNativeZoom} maxZoom={19} updateWhenZooming={false} />
-      {selectedStyle.labelsUrl && <TileLayer key={`${layer}-labels`} url={selectedStyle.labelsUrl} attribution={selectedStyle.attribution} maxNativeZoom={19} maxZoom={19} pane="overlayPane" />}
-      {markers}
-      <LocateControl />
-      <MapControls />
-    </MapContainer>
+    <>
+      <MapContainer center={DEFAULT_CENTER} zoom={7} minZoom={7} maxZoom={19} maxBounds={NEPAL_BOUNDS} maxBoundsViscosity={1} className="map-container" zoomControl={false} attributionControl={false} scrollWheelZoom doubleClickZoom>
+        <MapController flyToTarget={flyToTarget} />
+        <MapClickInspector onLocationSelect={onLocationSelect} />
+        <TileLayer key={layer} url={selectedStyle.url} attribution={selectedStyle.attribution} maxNativeZoom={selectedStyle.maxNativeZoom} maxZoom={19} updateWhenZooming={false} />
+        {selectedStyle.labelsUrl && <TileLayer key={`${layer}-labels`} url={selectedStyle.labelsUrl} attribution={selectedStyle.attribution} maxNativeZoom={19} maxZoom={19} pane="overlayPane" />}
+        {markers}
+        <LocateControl />
+        <MapControls />
+      </MapContainer>
+      <MapAttribution layer={layer} />
+    </>
   );
 }

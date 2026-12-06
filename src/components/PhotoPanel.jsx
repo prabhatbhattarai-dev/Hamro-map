@@ -2,39 +2,25 @@ export default function PhotoPanel({ photo, onClose }) {
   if (!photo) return null;
 
   return (
-    <aside className="photo-panel" aria-label={`${photo.title} photo details`}>
-      <button className="close-btn" type="button" onClick={onClose} aria-label="Close photo details">
-        <span aria-hidden="true">✕</span>
-      </button>
+    <aside className="photo-panel heritage-panel" aria-label={`${photo.name} historical details`}>
+      <button className="close-btn" type="button" onClick={onClose} aria-label="Close details"><span aria-hidden="true">✕</span></button>
       <div className="photo-image-wrapper">
-        <img src={photo.image} alt={photo.title} className="panel-image" />
+        <img src={photo.image} alt={photo.name} className="panel-image" />
         <div className="image-gradient" aria-hidden="true" />
-        <span className="image-label">KATHMANDU · NEPAL</span>
+        <span className="image-label">{photo.district} · {photo.province}</span>
       </div>
       <div className="photo-info">
-        <p className="photo-kicker">FIELD NOTE&nbsp; / &nbsp;0{photo.id}</p>
-        <h2>{photo.title}</h2>
-        <div className="camera-settings">
-          <svg
-            aria-hidden="true"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z" />
-            <circle cx="12" cy="14" r="3" />
-          </svg>
-          <span>{photo.camera}</span>
+        <p className="photo-kicker">HERITAGE RECORD&nbsp; / &nbsp;{String(photo.id).padStart(2, '0')}</p>
+        <h2>{photo.name}</h2>
+        <p className="district-text">{photo.district}, {photo.province} Province</p>
+        <div className="fact-grid" aria-label="Historical facts">
+          <div className="fact-item"><span className="fact-label">Established</span><span className="fact-value">{photo.established}</span></div>
+          <div className="fact-item"><span className="fact-label">Built by</span><span className="fact-value">{photo.builtBy}</span></div>
+          <div className="fact-item"><span className="fact-label">Deity</span><span className="fact-value">{photo.deity}</span></div>
+          <div className="fact-item"><span className="fact-label">Type</span><span className="fact-value">{photo.category}</span></div>
         </div>
-        <div className="story">
-          <h3>The Story</h3>
-          <p>{photo.story}</p>
-        </div>
+        <section className="story"><h3>History &amp; Reason</h3><p>{photo.history}</p></section>
+        <p className="heritage-coordinates">{photo.lat.toFixed(4)}° N, {photo.lng.toFixed(4)}° E</p>
       </div>
     </aside>
   );

@@ -10,13 +10,13 @@ const NEPAL_BOUNDS = L.latLngBounds([26.3477, 80.0585], [30.4473, 88.2015]);
 
 const pinIcon = new L.DivIcon({
   className: 'custom-marker',
-  html: '<div class="pin-wrapper"><div class="pin-pulse"></div><div class="pin-dot"></div></div>',
+  html: '<div class="pin-wrapper"><span class="pin-dot"></span></div>',
   iconSize: [32, 32],
   iconAnchor: [16, 16],
 });
 const selectedPinIcon = new L.DivIcon({
   className: 'custom-marker selected-marker',
-  html: '<div class="pin-wrapper"><div class="pin-pulse"></div><div class="pin-dot"></div></div>',
+  html: '<div class="pin-wrapper"><span class="pin-dot"></span></div>',
   iconSize: [38, 38],
   iconAnchor: [19, 19],
 });
@@ -28,13 +28,13 @@ const userLocationIcon = new L.DivIcon({
 });
 
 export const MAP_STYLES = {
-  dark: { name: 'Dark map', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5lfy_1_ce3d33357d750d31988e767e', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>', maxNativeZoom: 19 },
-  light: { name: 'Light map', url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>', maxNativeZoom: 19 },
-  street: { name: 'Street map', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxNativeZoom: 19 },
-  satellite: { name: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics', maxNativeZoom: 19 },
-  hybrid: { name: 'Hybrid satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', labelsUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics', maxNativeZoom: 19 },
+  dark: { name: 'Dark map', url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_5lfy_1_ce3d33357d750d31988e767e', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
+  light: { name: 'Light map', url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
+  street: { name: 'Street map', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+  satellite: { name: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri' },
+  hybrid: { name: 'Hybrid satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', labelsUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri' },
   terrain: { name: 'Terrain', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri, USGS, NOAA', maxNativeZoom: 13 },
-  topo: { name: 'Topographic', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri &mdash; Sources: Esri, Garmin, USGS, NOAA', maxNativeZoom: 19 },
+  topo: { name: 'Topographic', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles &copy; Esri', maxNativeZoom: 16 },
 };
 
 function MapController({ flyToTarget }) {
@@ -62,7 +62,6 @@ function LocateControl() {
       setStatus('Geolocation is not supported by this browser.');
       return;
     }
-
     setStatus('Requesting your location…');
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -87,9 +86,7 @@ function LocateControl() {
   return (
     <>
       <div className="locate-control-wrap">
-        <button className="locate-btn" type="button" onClick={handleLocate} title="Find my location" aria-label="Find my location">
-          <FiCrosshair size={20} aria-hidden="true" />
-        </button>
+        <button className="locate-btn" type="button" onClick={handleLocate} title="Find my location" aria-label="Find my location"><FiCrosshair size={20} /></button>
         {status && <div className="locate-status" role="status">{status}</div>}
       </div>
       {location && <>
@@ -100,33 +97,22 @@ function LocateControl() {
   );
 }
 
-export default function MapView({ photos, onSelectPhoto, flyToTarget, layer = 'dark', onLocationSelect, selectedPhotoId }) {
+export default function MapView({ photos = [], onSelectPhoto, flyToTarget, layer = 'dark', onLocationSelect, selectedPhotoId }) {
   const selectedStyle = MAP_STYLES[layer] ?? MAP_STYLES.dark;
-  const markers = useMemo(() => photos.map((photo) => (
+  const markers = useMemo(() => photos.filter((photo) => Number.isFinite(photo.lat) && Number.isFinite(photo.lng)).map((photo) => (
     <Marker
       key={photo.id}
       position={[photo.lat, photo.lng]}
       icon={photo.id === selectedPhotoId ? selectedPinIcon : pinIcon}
-      eventHandlers={{ click: () => onSelectPhoto(photo) }}
-      title={photo.title}
-      alt={`Open photo: ${photo.title}`}
+      eventHandlers={{ click: () => onSelectPhoto?.(photo) }}
+      title={photo.name ?? photo.title}
+      alt={`Open heritage details: ${photo.name ?? photo.title}`}
       keyboard
     />
   )), [photos, onSelectPhoto, selectedPhotoId]);
 
   return (
-    <MapContainer
-      center={DEFAULT_CENTER}
-      zoom={7}
-      minZoom={7}
-      maxZoom={19}
-      maxBounds={NEPAL_BOUNDS}
-      maxBoundsViscosity={1.0}
-      className="map-container"
-      zoomControl={false}
-      scrollWheelZoom
-      doubleClickZoom
-    >
+    <MapContainer center={DEFAULT_CENTER} zoom={7} minZoom={7} maxZoom={19} maxBounds={NEPAL_BOUNDS} maxBoundsViscosity={1} className="map-container" zoomControl={false} scrollWheelZoom doubleClickZoom>
       <MapController flyToTarget={flyToTarget} />
       <MapClickInspector onLocationSelect={onLocationSelect} />
       <TileLayer key={layer} url={selectedStyle.url} attribution={selectedStyle.attribution} maxNativeZoom={selectedStyle.maxNativeZoom} maxZoom={19} updateWhenZooming={false} />

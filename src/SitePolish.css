@@ -1,0 +1,446 @@
+/* Hamro Map — refined slate-and-gold visual system and responsive layout. */
+:root {
+  color-scheme: dark;
+  --bg-color: #101419;
+  --sidebar-bg: #171d24;
+  --panel-bg: #1d252e;
+  --surface-hover: #26323d;
+  --text-main: #f1f3f4;
+  --text-muted: #a4afb8;
+  --accent-gold: #e8bd62;
+  --accent-gold-hover: #f0cb78;
+  --border-color: #303b45;
+  --bg: var(--bg-color);
+  --surface: var(--sidebar-bg);
+  --cream: var(--text-main);
+  --muted: var(--text-muted);
+  --gold: var(--accent-gold);
+  --accent: var(--accent-gold);
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg-color);
+}
+
+.app-container {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: radial-gradient(ellipse at 68% 12%, #26313b 0, transparent 38%), var(--bg-color);
+}
+
+.sidebar {
+  box-shadow: 12px 0 36px #00000030;
+  background: linear-gradient(160deg, #1a222b 0%, var(--sidebar-bg) 45%);
+}
+
+.sidebar-header {
+  background: linear-gradient(145deg, #e8bd6212, transparent 75%);
+}
+
+.sidebar-header h1 {
+  letter-spacing: -.025em;
+}
+
+.filter-section {
+  background: #ffffff03;
+}
+
+.filter-btn {
+  border-radius: 999px;
+  transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.filter-btn:hover {
+  transform: translateY(-1px);
+}
+
+.filter-btn.active {
+  color: #201a0e;
+  box-shadow: 0 3px 14px #e8bd6238;
+}
+
+.location-item {
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.location-item:hover,
+.location-item:focus-visible,
+.location-item.is-selected {
+  border-color: #e8bd6240;
+  background: linear-gradient(100deg, #e8bd6210, #ffffff04);
+}
+
+.location-item img {
+  border-radius: 8px;
+  box-shadow: 0 5px 16px #00000035;
+}
+
+.search-field,
+.map-layers-trigger,
+.map-controls,
+.locate-btn {
+  border-color: #ffffff20;
+  background-color: #171d24ed;
+  box-shadow: 0 10px 28px #00000030;
+  backdrop-filter: blur(14px);
+}
+
+.photo-panel,
+.location-panel {
+  border-color: #ffffff1c;
+  background: linear-gradient(155deg, #232c36, var(--panel-bg) 38%);
+  box-shadow: 0 24px 70px #00000070;
+}
+
+.photo-panel {
+  z-index: 950;
+}
+
+.photo-info {
+  min-height: 0;
+  scrollbar-color: #52606d transparent;
+}
+
+.photo-image-wrapper {
+  flex-shrink: 0;
+}
+
+.image-gradient {
+  background: linear-gradient(180deg, transparent 48%, #1d252edb 100%);
+}
+
+.fact-grid {
+  background: #0c111780;
+  border-color: #ffffff17;
+}
+
+.fact-value {
+  color: #f0cb78;
+}
+
+.directions-btn {
+  display: inline-flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 12px 16px;
+  border: 1px solid #f0cb7880;
+  border-radius: 8px;
+  color: #211b10;
+  background: linear-gradient(135deg, #f0cb78, #d9aa4d);
+  box-shadow: 0 8px 22px #e8bd6226;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: filter .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.directions-btn:hover,
+.directions-btn:focus-visible {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 28px #e8bd6240;
+}
+
+.directions-btn:focus-visible {
+  outline: 2px solid var(--text-main);
+  outline-offset: 3px;
+}
+
+.pin-dot {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #f5f2e9;
+  background: var(--accent-gold);
+  box-shadow: 0 2px 8px #0009, 0 0 0 3px #e8bd6230;
+}
+
+.custom-marker:hover .pin-dot,
+.pin-wrapper:hover .pin-dot,
+.selected-marker .pin-dot {
+  background: #f5d992;
+  box-shadow: 0 2px 10px #000b, 0 0 0 5px #e8bd6240;
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-container {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Leaflet is absolutely positioned, so use explicit map bounds rather than flex sizing. */
+  .map-container {
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: 55vh;
+    height: 55dvh;
+    min-height: 0;
+  }
+
+  .sidebar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: 45vh;
+    height: 45dvh;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -12px 36px #00000035;
+  }
+
+  .sidebar-header {
+    flex: 0 0 auto;
+    padding: 11px 16px 9px;
+  }
+
+  .sidebar-eyebrow {
+    margin-bottom: 3px;
+    font-size: 7px;
+  }
+
+  .sidebar-header h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .sidebar-header > p:last-child {
+    display: none;
+  }
+
+  .filter-section,
+  .type-section {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 7px 12px;
+  }
+
+  .filter-label {
+    margin: 0 2px 5px;
+    font-size: 7px;
+  }
+
+  .category-filters,
+  .province-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 1px 5px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .category-filters::-webkit-scrollbar,
+  .province-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-btn,
+  .province-filters .filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+
+  .location-list {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 5px 10px max(12px, env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .list-heading {
+    display: flex;
+    padding: 5px 8px 8px;
+  }
+
+  .location-item {
+    width: 100%;
+    min-height: 58px;
+    flex: 0 0 auto;
+    gap: 10px;
+    padding: 6px 8px;
+  }
+
+  .location-item img {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .location-item-copy strong {
+    font-size: 10px;
+  }
+
+  .location-item-copy > span {
+    font-size: 8px;
+  }
+
+  .archive-note {
+    display: none;
+  }
+
+  .app-header {
+    top: 10px;
+    left: 50%;
+    max-width: calc(100vw - 24px);
+    transform: translateX(-50%);
+  }
+
+  .search-container {
+    top: 64px;
+    left: 10px;
+    width: min(310px, calc(100vw - 20px));
+  }
+
+  .search-field {
+    height: 42px;
+  }
+
+  .search-shortcut {
+    display: none;
+  }
+
+  .map-layers {
+    top: 112px;
+    right: 10px;
+    width: min(148px, calc(50vw - 16px));
+  }
+
+  .map-layers-trigger {
+    height: 40px;
+  }
+
+  .map-layer-preview {
+    flex-basis: 37px;
+    width: 37px;
+  }
+
+  .map-controls-wrap {
+    right: 10px;
+    bottom: calc(45dvh + 12px);
+  }
+
+  .locate-control-wrap {
+    right: 62px;
+    bottom: calc(45dvh + 12px);
+  }
+
+  .map-caption {
+    bottom: calc(45dvh + 14px);
+    left: 12px;
+    max-width: calc(100vw - 108px);
+    font-size: 8px;
+  }
+
+  .leaflet-top.leaflet-left {
+    top: 10px;
+    left: 10px;
+  }
+
+  .photo-panel {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    height: min(82dvh, 760px);
+    max-height: 82dvh;
+    border: 1px solid #ffffff20;
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    animation: mobile-sheet-in .28s cubic-bezier(.2, .75, .25, 1) both;
+  }
+
+  .photo-image-wrapper {
+    flex: 0 0 27%;
+    min-height: 120px;
+    max-height: 220px;
+  }
+
+  .photo-info {
+    padding: 18px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .photo-info h2 {
+    font-size: 29px;
+  }
+
+  .fact-grid {
+    gap: 12px;
+    padding: 13px;
+  }
+
+  .location-panel {
+    position: fixed;
+    inset: auto 10px 10px;
+    width: auto;
+    min-height: 0;
+    max-height: 70dvh;
+    overflow-y: auto;
+    padding: 22px 19px calc(19px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px;
+    z-index: 950;
+  }
+
+  .close-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@keyframes mobile-sheet-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

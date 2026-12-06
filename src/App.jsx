@@ -8,6 +8,7 @@ import { photos, provinces, categories } from './data/photos.js';
 import './App.css';
 import './MapEnhancements.css';
 import './Sidebar.css';
+import './SitePolish.css';
 
 const DEFAULT_LAYER = 'dark';
 const CATEGORIES = ['All', ...categories];
@@ -57,11 +58,11 @@ export default function App() {
           {provinces.map((province) => <button key={province} type="button" className={`filter-btn${activeProvince === province ? ' active' : ''}`} aria-pressed={activeProvince === province} onClick={() => setActiveProvince(province)}>{province}</button>)}
         </nav></div>
         <div className="filter-section type-section"><p className="filter-label">SITE TYPE</p><nav className="category-filters" aria-label="Filter by site type">
-          {CATEGORIES.map((category) => <button key={category} type="button" className={`filter-btn${activeCategory === category ? ' active' : ''}`} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category === 'All' ? 'All sites' : category}</button>)}
+          {CATEGORIES.map((category) => <button key={category} type="button" className={`filter-btn${activeCategory === category ? ' active' : ''}`} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>{category}</button>)}
         </nav></div>
         <div className="location-list" aria-label={`${filteredPhotos.length} directory entries`}>
           <div className="list-heading"><span>{activeProvince === 'All' ? 'Across Nepal' : activeProvince}</span><span>{filteredPhotos.length} RECORDS</span></div>
-          {filteredPhotos.map((photo) => <button key={photo.id} type="button" className={`location-item${selectedPhoto?.id === photo.id ? ' is-selected' : ''}`} onClick={() => selectPhoto(photo)} aria-current={selectedPhoto?.id === photo.id ? 'true' : undefined}>
+          {filteredPhotos.map((photo) => <button key={photo.id} type="button" className={`location-item${selectedPhoto?.id === photo.id ? ' is-selected' : ''}`} onClick={() => selectPhoto(photo)} aria-pressed={selectedPhoto?.id === photo.id}>
             <img src={photo.image} alt="" loading="lazy" /><span className="location-item-copy"><strong>{photo.name}</strong><span>{photo.district} · {photo.province}</span></span>
           </button>)}
           {filteredPhotos.length === 0 && <p className="empty-locations">No records match these filters.</p>}
@@ -70,7 +71,7 @@ export default function App() {
       </aside>
       <MapView photos={filteredPhotos} onSelectPhoto={selectPhoto} flyToTarget={flyToTarget} layer={layer} selectedPhotoId={selectedPhoto?.id} onLocationSelect={inspectLocation} />
       <div className="vignette" aria-hidden="true" /><div className="grain" aria-hidden="true" />
-      <header className="app-header"><span className="header-mark" aria-hidden="true">H</span><div className="header-content"><h1>Hamro <em>Map</em></h1><p>Nepal · Culture · History</p></div><span className="photo-count"><span /> {photos.length.toString().padStart(2, '0')} RECORDS</span></header>
+      <header className="app-header"><span className="header-mark" aria-hidden="true">H</span><div className="header-content"><h1>Hamro <em>Map</em></h1><p>Nepal · Culture · History</p></div><span className="photo-count"><span />{filteredPhotos.length} SITES</span></header>
       <SearchBar photos={photos} onSelectResult={selectSearchResult} />
       <MapLayers layer={layer} onChange={changeLayer} />
       {selectedPhoto ? <PhotoPanel photo={selectedPhoto} onClose={() => setSelectedPhoto(null)} /> : selectedLocation && <LocationPanel key={`${selectedLocation.lat}-${selectedLocation.lng}`} location={selectedLocation} onClose={() => setSelectedLocation(null)} />}

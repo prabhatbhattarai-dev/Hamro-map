@@ -44,6 +44,28 @@ function MapController({ flyToTarget }) {
       map.flyTo([flyToTarget.lat, flyToTarget.lng], flyToTarget.zoom ?? 14, { duration: 1.5 });
     }
   }, [flyToTarget, map]);
+
+  // Leaflet needs an explicit size refresh after responsive layout or browser chrome changes.
+  useEffect(() => {
+    const container = map.getContainer();
+    let frame = 0;
+    const refreshSize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => map.invalidateSize({ pan: false, debounceMoveend: true }));
+    };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refreshSize);
+    observer?.observe(container);
+    window.addEventListener('resize', refreshSize);
+    window.visualViewport?.addEventListener('resize', refreshSize);
+    refreshSize();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', refreshSize);
+      window.visualViewport?.removeEventListener('resize', refreshSize);
+    };
+  }, [map]);
+
   return null;
 }
 
